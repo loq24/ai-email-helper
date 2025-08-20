@@ -2,7 +2,7 @@
   "name": "va-email-helper",
   "version": "1.0.0",
   "description": "Gmail assistant Chrome extension with OpenAI integration",
-  "main": "index.js",
+  "main": "index.tsx",
   "scripts": {
     "build": "npm run build:css && webpack --mode=production",
     "dev": "npm run build:css && webpack --mode=development --watch",
