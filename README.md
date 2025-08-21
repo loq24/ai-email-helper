@@ -1,4 +1,4 @@
-# VA Email Helper - Chrome Extension
+# AI Email Helper - Chrome Extension
 
 A Chrome extension that reads Gmail messages and generates AI-powered responses using OpenAI's Assistant API, similar to how Grammarly works with Gmail.
 
@@ -40,7 +40,7 @@ npm run build
 1. Click the extension icon in your browser toolbar
 2. Go to the "Settings" tab
 3. Enter your OpenAI API Key
-4. Enter your Assistant ID (starts with "asst_")
+4. Enter your Assistant ID (starts with "asst\_")
 5. Click "Test Connection" to verify
 6. Click "Save Settings"
 
@@ -79,7 +79,7 @@ Guidelines:
 Always generate only the email body content, no subject lines or signatures unless specifically requested.
 ```
 
-4. Save the assistant and copy the Assistant ID (starts with "asst_")
+4. Save the assistant and copy the Assistant ID (starts with "asst\_")
 
 ## Development
 
@@ -125,22 +125,26 @@ npm run build:tailwind
 ## Troubleshooting
 
 ### Extension not working?
+
 1. Check that you're on `mail.google.com`
 2. Refresh the Gmail page
 3. Check the extension is enabled in `chrome://extensions/`
 
 ### Can't detect email content?
+
 1. Make sure you're viewing an email conversation
 2. Try clicking on the email to ensure it's selected
 3. Refresh the page and try again
 
 ### API errors?
+
 1. Verify your OpenAI API key is correct
 2. Check your OpenAI account has credits
 3. Ensure your Assistant ID is valid
 4. Test the connection in Settings
 
 ### Generated response not inserting?
+
 1. Click in the compose text area first
 2. Make sure you have a compose window open
 3. Try copying the response and pasting manually
@@ -160,6 +164,7 @@ MIT License - see LICENSE file for details
 ## Support
 
 For issues and questions:
+
 1. Check the troubleshooting section above
 2. Review Chrome extension console logs
 3. Check OpenAI API status

@@ -42,7 +42,7 @@ const Popup = () => {
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight">
-                VA Email Helper
+                AI Email Helper
               </h1>
               <p className="text-blue-100 text-sm">
                 AI-powered email responses

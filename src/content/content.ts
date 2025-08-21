@@ -1,5 +1,5 @@
 // Content script for Gmail interaction
-console.log("VA Email Helper content script loaded");
+console.log("AI Email Helper content script loaded");
 
 class GmailHelper {
   private isGmail: boolean;

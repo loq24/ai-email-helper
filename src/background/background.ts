@@ -1,9 +1,9 @@
-// Background script for VA Email Helper
-console.log("VA Email Helper background script loaded");
+// Background script for AI Email Helper
+console.log("AI Email Helper background script loaded");
 
 // Handle installation
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("VA Email Helper installed");
+  console.log("AI Email Helper installed");
 
   // Set default settings
   chrome.storage.sync.get(["openaiKey", "assistantId"], (result) => {
