@@ -1,5 +1,5 @@
 {
-  "name": "va-email-helper",
+  "name": "ai-email-helper",
   "version": "1.0.0",
   "description": "Gmail assistant Chrome extension with OpenAI integration",
   "main": "index.tsx",
@@ -43,6 +43,6 @@
     "openai",
     "assistant"
   ],
-  "author": "VA Email Helper",
+  "author": "AI Email Helper",
   "license": "MIT"
 }

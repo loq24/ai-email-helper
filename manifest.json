@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "VA Email Helper",
+  "name": "AI Email Helper",
   "version": "1.0.0",
   "description": "Gmail assistant that generates responses using OpenAI Assistant API",
   "permissions": ["storage", "activeTab", "scripting", "contextMenus"],
@@ -15,7 +15,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "VA Email Helper",
+    "default_title": "AI Email Helper",
     "default_icon": {
       "16": "icon16.png",
       "48": "icon48.png",
