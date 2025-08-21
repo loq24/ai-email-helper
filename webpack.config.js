@@ -5,8 +5,8 @@ const CopyWebpackPlugin = require("copy-webpack-plugin");
 module.exports = {
   entry: {
     popup: "./src/popup/index.tsx",
-    content: "./src/content/content.js",
-    background: "./src/background/background.js"
+    content: "./src/content/content.ts",
+    background: "./src/background/background.ts"
   },
   output: {
     path: path.resolve(__dirname, "dist"),

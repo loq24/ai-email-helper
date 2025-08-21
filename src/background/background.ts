@@ -93,7 +93,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 // Badge text management
-function updateBadge(isConfigured) {
+function updateBadge(isConfigured: boolean) {
   if (isConfigured) {
     chrome.action.setBadgeText({ text: "✓" });
     chrome.action.setBadgeBackgroundColor({ color: "#10b981" });
