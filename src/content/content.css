@@ -55,10 +55,39 @@
 
 /* Animation for successful insertion */
 @keyframes va-success-flash {
-  0% { background-color: #10b981; }
-  100% { background-color: #1a73e8; }
+  0% {
+    background-color: #10b981;
+  }
+  100% {
+    background-color: #1a73e8;
+  }
 }
 
 .va-helper-success {
   animation: va-success-flash 0.5s ease;
+}
+
+/* Styles for message box button */
+.va-helper-message-button-wrapper {
+  pointer-events: none;
+}
+
+.va-helper-message-button {
+  pointer-events: all;
+  transition: all 0.2s ease !important;
+}
+
+.va-helper-message-button:hover {
+  background: #1557b0 !important;
+  transform: scale(1.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.va-helper-message-button:active {
+  transform: scale(0.95) !important;
+}
+
+/* Ensure the button is visible above Gmail's UI */
+.va-helper-message-button-wrapper {
+  z-index: 9999 !important;
 }

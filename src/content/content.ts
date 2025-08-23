@@ -135,7 +135,7 @@ class GmailHelper {
       mutations.forEach((mutation) => {
         mutation.addedNodes.forEach((node) => {
           if (node.nodeType === 1 && (node as Element).querySelector) {
-            // Check for compose windows
+            // Check for compose windows and reply/forward message boxes
             const composeWindows = (node as Element).querySelectorAll(
               '[role="dialog"]'
             );
@@ -145,6 +145,16 @@ class GmailHelper {
                 !window.querySelector(".va-helper-button")
               ) {
                 this.addHelperButton(window);
+              }
+            });
+
+            // Check for inline reply/forward message boxes
+            const messageBoxes = (node as Element).querySelectorAll(
+              '.editable[role="textbox"], [aria-label*="reply" i][role="textbox"], [aria-label*="forward" i][role="textbox"]'
+            );
+            messageBoxes.forEach((messageBox: Element) => {
+              if (!messageBox.querySelector(".va-helper-message-button")) {
+                this.addMessageBoxButton(messageBox);
               }
             });
           }
@@ -157,7 +167,7 @@ class GmailHelper {
       subtree: true
     });
 
-    // Also check existing compose windows
+    // Also check existing compose windows and message boxes
     setTimeout(() => {
       const existingComposeWindows =
         document.querySelectorAll('[role="dialog"]');
@@ -167,6 +177,16 @@ class GmailHelper {
           !window.querySelector(".va-helper-button")
         ) {
           this.addHelperButton(window);
+        }
+      });
+
+      // Check for existing message boxes
+      const existingMessageBoxes = document.querySelectorAll(
+        '.editable[role="textbox"], [aria-label*="reply" i][role="textbox"], [aria-label*="forward" i][role="textbox"]'
+      );
+      existingMessageBoxes.forEach((messageBox) => {
+        if (!messageBox.querySelector(".va-helper-message-button")) {
+          this.addMessageBoxButton(messageBox);
         }
       });
     }, 1000);
@@ -203,6 +223,74 @@ class GmailHelper {
     });
 
     toolbar.appendChild(button);
+  }
+
+  addMessageBoxButton(messageBox: Element) {
+    // Find the container that holds the message box
+    const messageContainer =
+      messageBox.closest('[role="region"]') ||
+      messageBox.closest(".ii") ||
+      messageBox.closest(".aO") ||
+      messageBox.parentElement;
+
+    if (!messageContainer) return;
+
+    // Create a wrapper div for positioning
+    const buttonWrapper = document.createElement("div");
+    buttonWrapper.className = "va-helper-message-button-wrapper";
+    buttonWrapper.style.cssText = `
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 1000;
+    `;
+
+    // Create the button with icon
+    const button = document.createElement("button");
+    button.className = "va-helper-message-button";
+    button.innerHTML = "✨"; // Using sparkles emoji as icon
+    button.title = "AI Email Assistant";
+    button.style.cssText = `
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s ease;
+    `;
+
+    button.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      alert("AI Email Assistant button clicked! 🤖");
+    });
+
+    button.addEventListener("mouseenter", () => {
+      button.style.background = "#1557b0";
+      button.style.transform = "scale(1.1)";
+    });
+
+    button.addEventListener("mouseleave", () => {
+      button.style.background = "#1a73e8";
+      button.style.transform = "scale(1)";
+    });
+
+    buttonWrapper.appendChild(button);
+
+    // Set the message container to relative positioning if it's not already
+    const containerStyle = window.getComputedStyle(messageContainer as Element);
+    if (containerStyle.position === "static") {
+      (messageContainer as HTMLElement).style.position = "relative";
+    }
+
+    messageContainer.appendChild(buttonWrapper);
   }
 }
 
