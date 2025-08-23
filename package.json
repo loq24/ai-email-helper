@@ -6,10 +6,12 @@
   "scripts": {
     "build": "npm run build:css && webpack --mode=production",
     "dev": "npm run build:css && webpack --mode=development --watch",
-    "build:css": "tailwindcss -i ./src/styles/input.css -o ./src/styles/output.css --minify",
-    "dev:css": "tailwindcss -i ./src/styles/input.css -o ./src/styles/output.css --watch",
+    "dev:fast": "webpack --mode=development --watch",
+    "build:css": "npx tailwindcss -i ./src/styles/input.css -o ./src/styles/output.css --minify",
+    "dev:css": "npx tailwindcss -i ./src/styles/input.css -o ./src/styles/output.css --watch",
     "type-check": "tsc --noEmit",
-    "type-check:watch": "tsc --noEmit --watch"
+    "type-check:watch": "tsc --noEmit --watch",
+    "dev:all": "concurrently \"npm run dev:css\" \"npm run dev:fast\""
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -20,12 +22,12 @@
     "@babel/preset-env": "^7.22.0",
     "@babel/preset-react": "^7.22.0",
     "@babel/preset-typescript": "^7.27.1",
-    "@tailwindcss/cli": "^4.1.11",
     "@types/chrome": "^0.1.4",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "autoprefixer": "^10.4.21",
     "babel-loader": "^9.1.0",
+    "concurrently": "^7.6.0",
     "copy-webpack-plugin": "^11.0.0",
     "css-loader": "^6.8.0",
     "html-webpack-plugin": "^5.5.0",
