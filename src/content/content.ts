@@ -3,6 +3,7 @@ console.log("AI Email Helper content script loaded");
 
 class GmailHelper {
   private isGmail: boolean;
+  private ensureButtonsTimer: number | undefined;
 
   constructor() {
     this.isGmail = window.location.hostname === "mail.google.com";
@@ -26,6 +27,16 @@ class GmailHelper {
 
     // Add floating button when compose window is detected
     this.observeComposeWindows();
+
+    // Add dynamic hooks for reply/forward actions and editor focus
+    this.setupReplyActionListeners();
+    this.setupEditorFocusListener();
+
+    // Periodically ensure buttons exist for any visible editors/toolbars
+    this.ensureButtonsTimer = window.setInterval(() => {
+      this.ensureButtonsForAllEditors();
+      this.ensureButtonsForAllToolbars();
+    }, 1500);
   }
 
   getEmailContent() {
@@ -147,6 +158,30 @@ class GmailHelper {
                 this.addHelperButton(window);
               }
             });
+
+            // Also check for inline reply/forward editors (not in dialogs)
+            const inlineEditors = (node as Element).querySelectorAll(
+              '.Am.Al.editable[role="textbox"], .editable[role="textbox"], div[contenteditable="true"][role="textbox"], div[aria-label*="Message body" i][contenteditable="true"]'
+            );
+            inlineEditors.forEach((editor: Element) => {
+              const sendArea = this.findNearestSendAreaFrom(editor);
+              if (sendArea && !sendArea.querySelector(".va-helper-button")) {
+                this.addButtonToToolbar(sendArea);
+              }
+            });
+
+            // Finally, check any toolbars added that are in a compose/reply context
+            const toolbars = (node as Element).querySelectorAll(
+              '[role="toolbar"]'
+            );
+            toolbars.forEach((toolbar: Element) => {
+              if (
+                this.isToolbarInComposeContext(toolbar) &&
+                !toolbar.querySelector(".va-helper-button")
+              ) {
+                this.addButtonToToolbar(toolbar);
+              }
+            });
           }
         });
       });
@@ -169,16 +204,50 @@ class GmailHelper {
           this.addHelperButton(window);
         }
       });
+
+      // And check existing inline editors on the page
+      const existingInlineEditors = document.querySelectorAll(
+        '.Am.Al.editable[role="textbox"], .editable[role="textbox"], div[contenteditable="true"][role="textbox"], div[aria-label*="Message body" i][contenteditable="true"]'
+      );
+      existingInlineEditors.forEach((editor) => {
+        const sendArea = this.findNearestSendAreaFrom(editor as Element);
+        if (sendArea && !sendArea.querySelector(".va-helper-button")) {
+          this.addButtonToToolbar(sendArea);
+        }
+      });
+
+      // And scan existing toolbars that belong to compose/reply areas
+      const existingToolbars = document.querySelectorAll('[role="toolbar"]');
+      existingToolbars.forEach((toolbar) => {
+        if (
+          this.isToolbarInComposeContext(toolbar as Element) &&
+          !(toolbar as Element).querySelector(".va-helper-button")
+        ) {
+          this.addButtonToToolbar(toolbar as Element);
+        }
+      });
     }, 1000);
   }
 
   addHelperButton(composeWindow: Element) {
-    const toolbar =
-      composeWindow.querySelector('[role="toolbar"]') ||
-      composeWindow.querySelector(".btA") ||
-      composeWindow.querySelector(".aO");
+    const toolbars = composeWindow.querySelectorAll(
+      '[role="toolbar"], .btA, .aO'
+    );
+    if (toolbars.length > 0) {
+      const lastToolbar = toolbars[toolbars.length - 1] as Element;
+      this.addButtonToToolbar(lastToolbar);
+      return;
+    }
 
-    if (!toolbar) return;
+    // Fallback: find and use the Send area container near this compose window
+    const sendArea = this.findNearestSendAreaFrom(composeWindow);
+    if (sendArea) {
+      this.addButtonToToolbar(sendArea);
+    }
+  }
+
+  addButtonToToolbar(toolbar: Element) {
+    if (!toolbar || toolbar.querySelector(".va-helper-button")) return;
 
     const button = document.createElement("button");
     button.className = "va-helper-button";
@@ -198,11 +267,149 @@ class GmailHelper {
     `;
 
     button.addEventListener("click", () => {
-      // Open extension popup or trigger response generation
-      chrome.runtime.sendMessage({ action: "openPopup" });
+      try {
+        chrome.runtime.sendMessage({ action: "openPopup" }, () => {
+          void chrome.runtime.lastError;
+        });
+      } catch (e) {
+        // Ignore
+      }
     });
 
     toolbar.appendChild(button);
+  }
+
+  findNearestSendAreaFrom(element: Element): Element | null {
+    // Looks upward for a container that includes the Gmail Send button, then
+    // returns that button's parent container so we can append alongside it.
+    const sendButtonSelector =
+      '[role="button"][data-tooltip*="Send" i], [role="button"][aria-label*="Send" i]';
+    let current: Element | null = element;
+    let depth = 0;
+    while (current && depth < 10) {
+      const sendButton = current.querySelector(sendButtonSelector);
+      if (sendButton && sendButton.parentElement) {
+        return sendButton.parentElement as Element;
+      }
+      current = current.parentElement;
+      depth++;
+    }
+    return null;
+  }
+
+  setupReplyActionListeners() {
+    // Delegated listener to catch Reply / Reply all / Forward clicks
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target as Element | null;
+        if (!target) return;
+
+        const actionButton = target.closest(
+          '[role="button"][aria-label*="Reply" i],\
+           [role="button"][aria-label*="Reply all" i],\
+           [role="button"][aria-label*="Forward" i],\
+           [aria-label*="Reply" i],\
+           [data-tooltip*="Reply" i],\
+           [data-tooltip*="Forward" i]'
+        );
+
+        if (actionButton) {
+          // Allow Gmail to render the inline editor, then attach the button
+          setTimeout(() => {
+            const editors = document.querySelectorAll(
+              '.Am.Al.editable[role="textbox"], .editable[role="textbox"], div[contenteditable="true"][role="textbox"]'
+            );
+            editors.forEach((editor) =>
+              this.attachButtonForEditor(editor as Element)
+            );
+          }, 250);
+        }
+      },
+      true
+    );
+  }
+
+  setupEditorFocusListener() {
+    // When any compose/reply editor gains focus, ensure the button is present
+    document.addEventListener(
+      "focusin",
+      (event) => {
+        const target = event.target as Element | null;
+        if (!target) return;
+        const isEditor = target.matches(
+          '.Am.Al.editable[role="textbox"], .editable[role="textbox"], div[contenteditable="true"][role="textbox"], div[aria-label*="Message body" i][contenteditable="true"]'
+        );
+        if (isEditor) {
+          this.attachButtonForEditor(target);
+        }
+      },
+      true
+    );
+  }
+
+  attachButtonForEditor(editor: Element) {
+    // Prefer a nearby toolbar within the same compose container
+    const toolbar = this.findToolbarForEditor(editor);
+    if (toolbar) {
+      this.addButtonToToolbar(toolbar);
+      return;
+    }
+
+    // Fallback to send area near the editor
+    const sendArea = this.findNearestSendAreaFrom(editor);
+    if (sendArea) {
+      this.addButtonToToolbar(sendArea);
+    }
+  }
+
+  findToolbarForEditor(editor: Element): Element | null {
+    // Search upwards for a container that includes a toolbar
+    const toolbarSelector = '[role="toolbar"], .btA, .aO';
+    let current: Element | null = editor;
+    let depth = 0;
+    while (current && depth < 8) {
+      const toolbars = current.querySelectorAll(toolbarSelector);
+      if (toolbars.length > 0) {
+        return toolbars[toolbars.length - 1] as Element; // Use the last toolbar near the editor
+      }
+      current = current.parentElement;
+      depth++;
+    }
+    return null;
+  }
+
+  isToolbarInComposeContext(toolbar: Element): boolean {
+    // Heuristic: a compose/reply toolbar lives near a contenteditable textbox
+    const editorSelector =
+      '.Am.Al.editable[role="textbox"], .editable[role="textbox"], div[contenteditable="true"][role="textbox"], div[aria-label*="Message body" i][contenteditable="true"]';
+    let current: Element | null = toolbar;
+    let depth = 0;
+    while (current && depth < 6) {
+      if (current.querySelector(editorSelector)) return true;
+      current = current.parentElement;
+      depth++;
+    }
+    return false;
+  }
+
+  ensureButtonsForAllEditors() {
+    const editors = document.querySelectorAll(
+      '.Am.Al.editable[role="textbox"], .editable[role="textbox"], div[contenteditable="true"][role="textbox"], div[aria-label*="Message body" i][contenteditable="true"]'
+    );
+    editors.forEach((editor) => this.attachButtonForEditor(editor as Element));
+  }
+
+  ensureButtonsForAllToolbars() {
+    const toolbars = document.querySelectorAll('[role="toolbar"], .btA, .aO');
+    toolbars.forEach((toolbar) => {
+      if (
+        this.isToolbarInComposeContext(toolbar as Element) &&
+        !(toolbar as Element).querySelector(".va-helper-button")
+      ) {
+        this.addButtonToToolbar(toolbar as Element);
+      }
+    });
   }
 }
 

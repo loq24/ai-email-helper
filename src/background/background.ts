@@ -28,9 +28,11 @@ chrome.runtime.onInstalled.addListener(() => {
 // Handle messages from content script and popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "openPopup") {
-    // This would typically open the popup, but popups are user-triggered
-    // Instead, we could show a notification or handle other background tasks
+    // In MV3, we can't programmatically open the popup UI without a user gesture.
+    // Respond to avoid lastError and optionally provide guidance.
     console.log("Popup open requested");
+    sendResponse({ ok: true });
+    return true;
   }
 
   if (request.action === "checkGmailTab") {
