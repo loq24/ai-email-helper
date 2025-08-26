@@ -24,8 +24,8 @@ class GmailHelper {
       return true; // Keep message channel open for async response
     });
 
-    // Add floating button when compose window is detected
-    this.observeComposeWindows();
+    // Add global floating button
+    this.addFloatingButton();
   }
 
   getEmailContent() {
@@ -130,79 +130,21 @@ class GmailHelper {
     return false;
   }
 
-  observeComposeWindows() {
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === 1 && (node as Element).querySelector) {
-            // Check for compose windows
-            const composeWindows = (node as Element).querySelectorAll(
-              '[role="dialog"]'
-            );
-            composeWindows.forEach((window: Element) => {
-              if (
-                window.querySelector('[role="textbox"]') &&
-                !window.querySelector(".va-helper-button")
-              ) {
-                this.addHelperButton(window);
-              }
-            });
-          }
-        });
-      });
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-
-    // Also check existing compose windows
-    setTimeout(() => {
-      const existingComposeWindows =
-        document.querySelectorAll('[role="dialog"]');
-      existingComposeWindows.forEach((window) => {
-        if (
-          window.querySelector('[role="textbox"]') &&
-          !window.querySelector(".va-helper-button")
-        ) {
-          this.addHelperButton(window);
-        }
-      });
-    }, 1000);
-  }
-
-  addHelperButton(composeWindow: Element) {
-    const toolbar =
-      composeWindow.querySelector('[role="toolbar"]') ||
-      composeWindow.querySelector(".btA") ||
-      composeWindow.querySelector(".aO");
-
-    if (!toolbar) return;
+  addFloatingButton() {
+    // Avoid duplicates
+    if (document.querySelector(".va-helper-floating")) return;
 
     const button = document.createElement("button");
-    button.className = "va-helper-button";
-    button.innerHTML = "🤖 AI Assistant";
-    button.style.cssText = `
-      background: #1a73e8;
-      color: white;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 4px;
-      font-size: 13px;
-      cursor: pointer;
-      margin-left: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    `;
+    button.className = "va-helper-floating";
+    button.type = "button";
+    button.setAttribute("aria-label", "AI Assistant");
+    button.innerHTML = `🤖<span class="va-helper-tooltip">AI Assistant</span>`;
 
     button.addEventListener("click", () => {
-      // Open extension popup or trigger response generation
       chrome.runtime.sendMessage({ action: "openPopup" });
     });
 
-    toolbar.appendChild(button);
+    document.body.appendChild(button);
   }
 }
 

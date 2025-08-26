@@ -28,9 +28,27 @@ chrome.runtime.onInstalled.addListener(() => {
 // Handle messages from content script and popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "openPopup") {
-    // This would typically open the popup, but popups are user-triggered
-    // Instead, we could show a notification or handle other background tasks
-    console.log("Popup open requested");
+    // Try to open the actual browser action popup (requires user gesture)
+    try {
+      chrome.action.openPopup(() => {
+        if (chrome.runtime.lastError) {
+          console.warn(
+            "Failed to open action popup:",
+            chrome.runtime.lastError.message
+          );
+          sendResponse({
+            opened: false,
+            error: chrome.runtime.lastError.message
+          });
+          return;
+        }
+        sendResponse({ opened: true });
+      });
+    } catch (e) {
+      // Shouldn't happen under normal conditions, but guard anyway
+      sendResponse({ opened: false, error: String(e) });
+    }
+    return true; // Keep message channel open for async response
   }
 
   if (request.action === "checkGmailTab") {
