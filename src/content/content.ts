@@ -24,8 +24,8 @@ class GmailHelper {
       return true; // Keep message channel open for async response
     });
 
-    // Add floating button when compose window is detected
-    this.observeComposeWindows();
+    // Add global floating button
+    this.addFloatingButton();
   }
 
   getEmailContent() {
@@ -203,6 +203,23 @@ class GmailHelper {
     });
 
     toolbar.appendChild(button);
+  }
+
+  addFloatingButton() {
+    // Avoid duplicates
+    if (document.querySelector(".va-helper-floating")) return;
+
+    const button = document.createElement("button");
+    button.className = "va-helper-floating";
+    button.type = "button";
+    button.setAttribute("aria-label", "AI Assistant");
+    button.innerHTML = `🤖<span class="va-helper-tooltip">AI Assistant</span>`;
+
+    button.addEventListener("click", () => {
+      chrome.runtime.sendMessage({ action: "openPopup" });
+    });
+
+    document.body.appendChild(button);
   }
 }
 
