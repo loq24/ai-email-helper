@@ -22,19 +22,13 @@ const SetupGuide: React.FC = () => {
               <span className="text-amber-500 font-bold text-xs mt-0.5">
                 2.
               </span>
-              <span>Create a new Assistant with your desired instructions</span>
+              <span>Paste your API key above and save</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-amber-500 font-bold text-xs mt-0.5">
                 3.
               </span>
-              <span>Copy the Assistant ID (starts with "asst_")</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-amber-500 font-bold text-xs mt-0.5">
-                4.
-              </span>
-              <span>Paste both values above and save</span>
+              <span>Test the connection to verify it works</span>
             </li>
           </ol>
         </div>

@@ -1,12 +1,10 @@
 import React, { useState } from "react";
 import ApiKeyInput from "./ApiKeyInput";
-import AssistantIdInput from "./AssistantIdInput";
 import ActionButtons from "./ActionButtons";
 import SetupGuide from "./SetupGuide";
 
 interface SettingsData {
   openaiKey: string;
-  assistantId: string;
 }
 
 interface SettingsProps {
@@ -16,18 +14,16 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ settings, onSave }) => {
   const [formData, setFormData] = useState(settings);
+  const [isTestingConnection, setIsTestingConnection] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<{
+    type: "success" | "error" | null;
+    message: string;
+  }>({ type: null, message: "" });
 
   const handleApiKeyChange = (value: string) => {
     setFormData((prev: SettingsData) => ({
       ...prev,
       openaiKey: value
-    }));
-  };
-
-  const handleAssistantIdChange = (value: string) => {
-    setFormData((prev: SettingsData) => ({
-      ...prev,
-      assistantId: value
     }));
   };
 
@@ -49,34 +45,47 @@ const Settings: React.FC<SettingsProps> = ({ settings, onSave }) => {
   };
 
   const handleTestConnection = async () => {
-    if (!formData.openaiKey || !formData.assistantId) {
-      alert("Please enter both OpenAI API Key and Assistant ID");
+    if (!formData.openaiKey) {
+      setConnectionStatus({
+        type: "error",
+        message: "Please enter your OpenAI API Key"
+      });
       return;
     }
 
+    setIsTestingConnection(true);
+    setConnectionStatus({ type: null, message: "" });
+
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/assistants/" + formData.assistantId,
-        {
-          headers: {
-            Authorization: `Bearer ${formData.openaiKey}`,
-            "OpenAI-Beta": "assistants=v2"
-          }
+      const response = await fetch("https://api.openai.com/v1/models", {
+        headers: {
+          Authorization: `Bearer ${formData.openaiKey}`
         }
-      );
+      });
 
       if (response.ok) {
-        alert("✓ Connection successful!");
+        setConnectionStatus({
+          type: "success",
+          message: "✓ Connection successful! Your API key is working correctly."
+        });
       } else {
         const error = await response.json();
-        alert(`Connection failed: ${error.error?.message || "Unknown error"}`);
+        setConnectionStatus({
+          type: "error",
+          message: `Connection failed: ${
+            error.error?.message || "Unknown error"
+          }`
+        });
       }
     } catch (error) {
-      alert(
-        `Connection failed: ${
+      setConnectionStatus({
+        type: "error",
+        message: `Connection failed: ${
           error instanceof Error ? error.message : "Unknown error"
         }`
-      );
+      });
+    } finally {
+      setIsTestingConnection(false);
     }
   };
 
@@ -84,16 +93,24 @@ const Settings: React.FC<SettingsProps> = ({ settings, onSave }) => {
     <div className="space-y-6">
       <ApiKeyInput value={formData.openaiKey} onChange={handleApiKeyChange} />
 
-      <AssistantIdInput
-        value={formData.assistantId}
-        onChange={handleAssistantIdChange}
-      />
-
       <ActionButtons
         formData={formData}
         onSave={handleSave}
         onTestConnection={handleTestConnection}
+        isTestingConnection={isTestingConnection}
       />
+
+      {connectionStatus.type && (
+        <div
+          className={`p-4 rounded-lg border ${
+            connectionStatus.type === "success"
+              ? "bg-green-50 border-green-200 text-green-800"
+              : "bg-red-50 border-red-200 text-red-800"
+          }`}
+        >
+          <p className="text-sm font-medium">{connectionStatus.message}</p>
+        </div>
+      )}
 
       <SetupGuide />
     </div>

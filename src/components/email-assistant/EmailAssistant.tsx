@@ -10,7 +10,6 @@ interface EmailAssistantProps {
   isConfigured: boolean;
   settings: {
     openaiKey: string;
-    assistantId: string;
   };
 }
 
