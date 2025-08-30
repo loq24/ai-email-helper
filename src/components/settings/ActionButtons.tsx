@@ -2,29 +2,35 @@ import React from "react";
 
 interface SettingsData {
   openaiKey: string;
-  assistantId: string;
 }
 
 interface ActionButtonsProps {
   formData: SettingsData;
   onSave: () => void;
   onTestConnection: () => void;
+  isTestingConnection?: boolean;
 }
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
   formData,
   onSave,
-  onTestConnection
+  onTestConnection,
+  isTestingConnection = false
 }) => {
   return (
     <div className="flex gap-3">
       <button
         onClick={onTestConnection}
-        className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-medium text-sm transition-all duration-200 border border-gray-300 hover:border-gray-400"
+        disabled={isTestingConnection}
+        className={`flex-1 py-3 px-4 rounded-lg font-medium text-sm transition-all duration-200 border ${
+          isTestingConnection
+            ? "bg-gray-300 text-gray-500 border-gray-300 cursor-not-allowed"
+            : "bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300 hover:border-gray-400"
+        }`}
       >
         <span className="flex items-center justify-center gap-2">
-          <span>🔍</span>
-          Test Connection
+          <span>{isTestingConnection ? "⏳" : "🔍"}</span>
+          {isTestingConnection ? "Loading..." : "Test Connection"}
         </span>
       </button>
       <button

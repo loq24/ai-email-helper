@@ -6,11 +6,10 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log("AI Email Helper installed");
 
   // Set default settings
-  chrome.storage.sync.get(["openaiKey", "assistantId"], (result) => {
+  chrome.storage.sync.get(["openaiKey"], (result) => {
     if (!result.openaiKey) {
       chrome.storage.sync.set({
         openaiKey: "",
-        assistantId: "",
         isEnabled: true
       });
     }
@@ -62,12 +61,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.action === "getSettings") {
-    chrome.storage.sync.get(
-      ["openaiKey", "assistantId", "isEnabled"],
-      (result) => {
-        sendResponse(result);
-      }
-    );
+    chrome.storage.sync.get(["openaiKey", "isEnabled"], (result) => {
+      sendResponse(result);
+    });
     return true;
   }
 
@@ -122,16 +118,16 @@ function updateBadge(isConfigured: boolean) {
 }
 
 // Check configuration on startup
-chrome.storage.sync.get(["openaiKey", "assistantId"], (result) => {
-  const isConfigured = result.openaiKey && result.assistantId;
+chrome.storage.sync.get(["openaiKey"], (result) => {
+  const isConfigured = Boolean(result.openaiKey);
   updateBadge(isConfigured);
 });
 
 // Listen for storage changes to update badge
 chrome.storage.onChanged.addListener((changes, namespace) => {
-  if (namespace === "sync" && (changes.openaiKey || changes.assistantId)) {
-    chrome.storage.sync.get(["openaiKey", "assistantId"], (result) => {
-      const isConfigured = result.openaiKey && result.assistantId;
+  if (namespace === "sync" && changes.openaiKey) {
+    chrome.storage.sync.get(["openaiKey"], (result) => {
+      const isConfigured = Boolean(result.openaiKey);
       updateBadge(isConfigured);
     });
   }

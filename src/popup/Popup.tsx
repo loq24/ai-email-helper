@@ -5,32 +5,27 @@ import EmailAssistant from "../components/email-assistant/EmailAssistant";
 const Popup = () => {
   const [currentTab, setCurrentTab] = useState("assistant");
   const [settings, setSettings] = useState({
-    openaiKey: "",
-    assistantId: ""
+    openaiKey: ""
   });
 
   useEffect(() => {
     // Load settings from Chrome storage
-    chrome.storage.sync.get(["openaiKey", "assistantId"], (result) => {
+    chrome.storage.sync.get(["openaiKey"], (result) => {
       setSettings({
-        openaiKey: result.openaiKey || "",
-        assistantId: result.assistantId || ""
+        openaiKey: result.openaiKey || ""
       });
     });
   }, []);
 
-  const saveSettings = (newSettings: {
-    openaiKey: string;
-    assistantId: string;
-  }) => {
+  const saveSettings = (newSettings: { openaiKey: string }) => {
     setSettings(newSettings);
     chrome.storage.sync.set(newSettings);
   };
 
-  const isConfigured = Boolean(settings.openaiKey && settings.assistantId);
+  const isConfigured = Boolean(settings.openaiKey);
 
   return (
-    <div className="w-[420px] h-[580px] bg-gradient-to-br from-slate-50 to-blue-50 shadow-xl">
+    <div className="w-[420px] h-auto bg-gradient-to-br from-slate-50 to-blue-50">
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
