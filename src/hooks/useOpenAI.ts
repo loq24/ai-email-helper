@@ -2,12 +2,14 @@ import { useState } from "react";
 
 interface OpenAISettings {
   openaiKey: string;
+  instructions: string;
 }
 
 interface UseOpenAIReturn {
   isGenerating: boolean;
   generateResponse: (
     emailContent: string,
+    instructions: string,
     settings: OpenAISettings
   ) => Promise<string>;
 }
@@ -17,6 +19,7 @@ export const useOpenAI = (): UseOpenAIReturn => {
 
   const generateResponse = async (
     emailContent: string,
+    instructions: string,
     settings: OpenAISettings
   ): Promise<string> => {
     setIsGenerating(true);
@@ -35,6 +38,7 @@ export const useOpenAI = (): UseOpenAIReturn => {
               {
                 role: "system",
                 content:
+                  instructions ||
                   "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone."
               },
               {

@@ -5,19 +5,27 @@ import EmailAssistant from "../components/email-assistant/EmailAssistant";
 const Popup = () => {
   const [currentTab, setCurrentTab] = useState("assistant");
   const [settings, setSettings] = useState({
-    openaiKey: ""
+    openaiKey: "",
+    instructions:
+      "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone."
   });
 
   useEffect(() => {
     // Load settings from Chrome storage
-    chrome.storage.sync.get(["openaiKey"], (result) => {
+    chrome.storage.sync.get(["openaiKey", "instructions"], (result) => {
       setSettings({
-        openaiKey: result.openaiKey || ""
+        openaiKey: result.openaiKey || "",
+        instructions:
+          result.instructions ||
+          "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone."
       });
     });
   }, []);
 
-  const saveSettings = (newSettings: { openaiKey: string }) => {
+  const saveSettings = (newSettings: {
+    openaiKey: string;
+    instructions: string;
+  }) => {
     setSettings(newSettings);
     chrome.storage.sync.set(newSettings);
   };
@@ -94,7 +102,11 @@ const Popup = () => {
           {currentTab === "settings" ? (
             <Settings settings={settings} onSave={saveSettings} />
           ) : (
-            <EmailAssistant isConfigured={isConfigured} settings={settings} />
+            <EmailAssistant
+              isConfigured={isConfigured}
+              settings={settings}
+              onSettingsChange={saveSettings}
+            />
           )}
         </div>
       </div>

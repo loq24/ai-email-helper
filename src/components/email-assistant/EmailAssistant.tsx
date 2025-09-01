@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import ConfigurationRequired from "./ConfigurationRequired";
+import InstructionInput from "./InstructionInput";
 import EmailContentDisplay from "./EmailContentDisplay";
 import GenerateButton from "./GenerateButton";
 import ResponseDisplay from "./ResponseDisplay";
@@ -10,12 +11,18 @@ interface EmailAssistantProps {
   isConfigured: boolean;
   settings: {
     openaiKey: string;
+    instructions: string;
   };
+  onSettingsChange: (settings: {
+    openaiKey: string;
+    instructions: string;
+  }) => void;
 }
 
 const EmailAssistant: React.FC<EmailAssistantProps> = ({
   isConfigured,
-  settings
+  settings,
+  onSettingsChange
 }) => {
   const [generatedResponse, setGeneratedResponse] = useState("");
   const emailContent = useEmailContent();
@@ -33,7 +40,11 @@ const EmailAssistant: React.FC<EmailAssistantProps> = ({
     }
 
     try {
-      const response = await generateResponse(emailContent, settings);
+      const response = await generateResponse(
+        emailContent,
+        settings.instructions,
+        settings
+      );
       setGeneratedResponse(response);
     } catch (error) {
       const errorMessage =
@@ -46,8 +57,20 @@ const EmailAssistant: React.FC<EmailAssistantProps> = ({
     return <ConfigurationRequired />;
   }
 
+  const handleInstructionChange = (instructions: string) => {
+    onSettingsChange({
+      ...settings,
+      instructions
+    });
+  };
+
   return (
     <div className="space-y-6">
+      <InstructionInput
+        value={settings.instructions}
+        onChange={handleInstructionChange}
+      />
+
       <EmailContentDisplay emailContent={emailContent} />
 
       <GenerateButton
