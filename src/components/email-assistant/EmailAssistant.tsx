@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import ConfigurationRequired from "./ConfigurationRequired";
-import InstructionInput from "./InstructionInput";
 import EmailContentDisplay from "./EmailContentDisplay";
 import GenerateButton from "./GenerateButton";
 import ResponseDisplay from "./ResponseDisplay";
@@ -57,20 +56,8 @@ const EmailAssistant: React.FC<EmailAssistantProps> = ({
     return <ConfigurationRequired />;
   }
 
-  const handleInstructionChange = (instructions: string) => {
-    onSettingsChange({
-      ...settings,
-      instructions
-    });
-  };
-
   return (
     <div className="space-y-6">
-      <InstructionInput
-        value={settings.instructions}
-        onChange={handleInstructionChange}
-      />
-
       <EmailContentDisplay emailContent={emailContent} />
 
       <GenerateButton

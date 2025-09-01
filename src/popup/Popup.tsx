@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Settings from "../components/settings/Settings";
 import EmailAssistant from "../components/email-assistant/EmailAssistant";
+import Instructions from "../components/instructions/Instructions";
 
 const Popup = () => {
   const [currentTab, setCurrentTab] = useState("assistant");
@@ -26,6 +27,12 @@ const Popup = () => {
     openaiKey: string;
     instructions: string;
   }) => {
+    setSettings(newSettings);
+    chrome.storage.sync.set(newSettings);
+  };
+
+  const saveInstructions = (instructions: string) => {
+    const newSettings = { ...settings, instructions };
     setSettings(newSettings);
     chrome.storage.sync.set(newSettings);
   };
@@ -64,13 +71,13 @@ const Popup = () => {
       <div className="flex bg-white border-b border-gray-200 shadow-sm">
         <button
           onClick={() => setCurrentTab("assistant")}
-          className={`flex-1 py-4 px-6 text-sm font-medium transition-all duration-200 relative ${
+          className={`flex-1 py-4 px-4 text-sm font-medium transition-all duration-200 relative ${
             currentTab === "assistant"
               ? "text-blue-700 bg-blue-50"
               : "text-gray-600 hover:text-gray-800 hover:bg-gray-50"
           }`}
         >
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-1">
             <span className="text-lg">🎯</span>
             <span>Assistant</span>
           </div>
@@ -79,14 +86,30 @@ const Popup = () => {
           )}
         </button>
         <button
+          onClick={() => setCurrentTab("instructions")}
+          className={`flex-1 py-4 px-4 text-sm font-medium transition-all duration-200 relative ${
+            currentTab === "instructions"
+              ? "text-blue-700 bg-blue-50"
+              : "text-gray-600 hover:text-gray-800 hover:bg-gray-50"
+          }`}
+        >
+          <div className="flex items-center justify-center gap-1">
+            <span className="text-lg">📝</span>
+            <span>Instructions</span>
+          </div>
+          {currentTab === "instructions" && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+          )}
+        </button>
+        <button
           onClick={() => setCurrentTab("settings")}
-          className={`flex-1 py-4 px-6 text-sm font-medium transition-all duration-200 relative ${
+          className={`flex-1 py-4 px-4 text-sm font-medium transition-all duration-200 relative ${
             currentTab === "settings"
               ? "text-blue-700 bg-blue-50"
               : "text-gray-600 hover:text-gray-800 hover:bg-gray-50"
           }`}
         >
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-1">
             <span className="text-lg">⚙️</span>
             <span>Settings</span>
           </div>
@@ -101,6 +124,11 @@ const Popup = () => {
         <div className="h-full p-6 overflow-y-auto">
           {currentTab === "settings" ? (
             <Settings settings={settings} onSave={saveSettings} />
+          ) : currentTab === "instructions" ? (
+            <Instructions
+              instructions={settings.instructions}
+              onSave={saveInstructions}
+            />
           ) : (
             <EmailAssistant
               isConfigured={isConfigured}
