@@ -2,18 +2,18 @@ import React, { useState } from "react";
 import ApiKeyInput from "./ApiKeyInput";
 import ActionButtons from "./ActionButtons";
 import SetupGuide from "./SetupGuide";
-
-interface SettingsData {
-  openaiKey: string;
-}
+import { InstructionsData } from "../instructions/Instructions";
 
 interface SettingsProps {
-  settings: SettingsData;
-  onSave: (settings: SettingsData) => void;
+  settings: { openaiKey: string; instructions: InstructionsData };
+  onSave: (settings: {
+    openaiKey: string;
+    instructions: InstructionsData;
+  }) => void;
 }
 
 const Settings: React.FC<SettingsProps> = ({ settings, onSave }) => {
-  const [formData, setFormData] = useState(settings);
+  const [formData, setFormData] = useState({ openaiKey: settings.openaiKey });
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<{
     type: "success" | "error" | null;
@@ -21,14 +21,14 @@ const Settings: React.FC<SettingsProps> = ({ settings, onSave }) => {
   }>({ type: null, message: "" });
 
   const handleApiKeyChange = (value: string) => {
-    setFormData((prev: SettingsData) => ({
+    setFormData((prev) => ({
       ...prev,
       openaiKey: value
     }));
   };
 
   const handleSave = () => {
-    onSave(formData);
+    onSave({ ...settings, openaiKey: formData.openaiKey });
     // Show success message
     const button = document.getElementById("save-button");
     if (button) {
