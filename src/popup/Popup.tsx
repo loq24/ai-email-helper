@@ -1,37 +1,67 @@
 import React, { useState, useEffect } from "react";
 import Settings from "../components/settings/Settings";
 import EmailAssistant from "../components/email-assistant/EmailAssistant";
-import Instructions from "../components/instructions/Instructions";
+import Instructions, {
+  InstructionsData
+} from "../components/instructions/Instructions";
 
 const Popup = () => {
   const [currentTab, setCurrentTab] = useState("assistant");
   const [settings, setSettings] = useState({
     openaiKey: "",
-    instructions:
-      "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone."
+    instructions: {
+      email:
+        "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone. Don't include the subject line or the signature just the message body. Don't include any other text or commentary. Don't include quotation marks.",
+      correction:
+        "You are a professional writing assistant. Improve the given text by correcting grammar, spelling, and style while maintaining the original meaning and tone. Return only the corrected text without any additional commentary or quotation marks."
+    } as InstructionsData
   });
 
   useEffect(() => {
     // Load settings from Chrome storage
     chrome.storage.sync.get(["openaiKey", "instructions"], (result) => {
+      // Handle migration from old single instruction format
+      let instructionsData: InstructionsData;
+
+      if (result.instructions && typeof result.instructions === "string") {
+        // Migrate from old format
+        instructionsData = {
+          email: result.instructions,
+          correction:
+            "You are a professional writing assistant. Improve the given text by correcting grammar, spelling, and style while maintaining the original meaning and tone. Return only the corrected text without any additional commentary or quotation marks."
+        };
+      } else if (
+        result.instructions &&
+        typeof result.instructions === "object"
+      ) {
+        // New format
+        instructionsData = result.instructions as InstructionsData;
+      } else {
+        // Default values
+        instructionsData = {
+          email:
+            "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone. Don't include the subject line or the signature just the message body. Don't include any other text or commentary. Don't include quotation marks.",
+          correction:
+            "You are a professional writing assistant. Improve the given text by correcting grammar, spelling, and style while maintaining the original meaning and tone. Return only the corrected text without any additional commentary or quotation marks."
+        };
+      }
+
       setSettings({
         openaiKey: result.openaiKey || "",
-        instructions:
-          result.instructions ||
-          "You are a professional email assistant. Generate polite, professional, and helpful email responses. Keep responses concise but comprehensive. Maintain a friendly but professional tone."
+        instructions: instructionsData
       });
     });
   }, []);
 
   const saveSettings = (newSettings: {
     openaiKey: string;
-    instructions: string;
+    instructions: InstructionsData;
   }) => {
     setSettings(newSettings);
     chrome.storage.sync.set(newSettings);
   };
 
-  const saveInstructions = (instructions: string) => {
+  const saveInstructions = (instructions: InstructionsData) => {
     const newSettings = { ...settings, instructions };
     setSettings(newSettings);
     chrome.storage.sync.set(newSettings);

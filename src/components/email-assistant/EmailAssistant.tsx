@@ -1,20 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ConfigurationRequired from "./ConfigurationRequired";
 import EmailContentDisplay from "./EmailContentDisplay";
 import GenerateButton from "./GenerateButton";
 import ResponseDisplay from "./ResponseDisplay";
 import { useEmailContent } from "../../hooks/useEmailContent";
 import { useOpenAI } from "../../hooks/useOpenAI";
+import { InstructionsData } from "../instructions/Instructions";
 
 interface EmailAssistantProps {
   isConfigured: boolean;
   settings: {
     openaiKey: string;
-    instructions: string;
+    instructions: InstructionsData;
   };
   onSettingsChange: (settings: {
     openaiKey: string;
-    instructions: string;
+    instructions: InstructionsData;
   }) => void;
 }
 
@@ -26,6 +27,27 @@ const EmailAssistant: React.FC<EmailAssistantProps> = ({
   const [generatedResponse, setGeneratedResponse] = useState("");
   const emailContent = useEmailContent();
   const { isGenerating, generateResponse } = useOpenAI();
+
+  // Load persisted response on component mount
+  useEffect(() => {
+    chrome.storage.local.get(["generatedResponse"], (result) => {
+      if (result.generatedResponse) {
+        setGeneratedResponse(result.generatedResponse);
+      }
+    });
+  }, []);
+
+  // Helper function to persist response to storage
+  const persistResponse = (response: string) => {
+    setGeneratedResponse(response);
+    chrome.storage.local.set({ generatedResponse: response });
+  };
+
+  // Helper function to clear response from storage
+  const clearResponse = () => {
+    setGeneratedResponse("");
+    chrome.storage.local.remove(["generatedResponse"]);
+  };
 
   const handleGenerateResponse = async () => {
     if (!isConfigured) {
@@ -41,10 +63,10 @@ const EmailAssistant: React.FC<EmailAssistantProps> = ({
     try {
       const response = await generateResponse(
         emailContent,
-        settings.instructions,
+        settings.instructions.email,
         settings
       );
-      setGeneratedResponse(response);
+      persistResponse(response);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error occurred";
@@ -66,7 +88,10 @@ const EmailAssistant: React.FC<EmailAssistantProps> = ({
         isDisabled={isGenerating || !emailContent}
       />
 
-      <ResponseDisplay generatedResponse={generatedResponse} />
+      <ResponseDisplay
+        generatedResponse={generatedResponse}
+        onClearResponse={clearResponse}
+      />
     </div>
   );
 };

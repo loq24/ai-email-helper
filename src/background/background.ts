@@ -18,7 +18,7 @@ chrome.runtime.onInstalled.addListener(() => {
   // Create context menu
   chrome.contextMenus.create({
     id: "generateResponse",
-    title: "Generate AI Response",
+    title: "✨ Improve with AI",
     contexts: ["selection"],
     documentUrlPatterns: ["*://mail.google.com/*"]
   });
@@ -98,9 +98,9 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 // Context menu click handler
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "generateResponse" && tab?.id) {
-    // Send message to content script to generate response for selected text
+    // Correct selected text with AI
     chrome.tabs.sendMessage(tab.id, {
-      action: "generateResponseForSelection",
+      action: "correctSelectedText",
       selectedText: info.selectionText
     });
   }

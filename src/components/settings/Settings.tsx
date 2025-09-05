@@ -2,10 +2,14 @@ import React, { useState } from "react";
 import ApiKeyInput from "./ApiKeyInput";
 import ActionButtons from "./ActionButtons";
 import SetupGuide from "./SetupGuide";
+import { InstructionsData } from "../instructions/Instructions";
 
 interface SettingsProps {
-  settings: { openaiKey: string; instructions: string };
-  onSave: (settings: { openaiKey: string; instructions: string }) => void;
+  settings: { openaiKey: string; instructions: InstructionsData };
+  onSave: (settings: {
+    openaiKey: string;
+    instructions: InstructionsData;
+  }) => void;
 }
 
 const Settings: React.FC<SettingsProps> = ({ settings, onSave }) => {
