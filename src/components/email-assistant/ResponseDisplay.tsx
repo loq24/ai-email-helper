@@ -7,10 +7,12 @@ interface ChromeTab {
 
 interface ResponseDisplayProps {
   generatedResponse: string;
+  onClearResponse?: () => void;
 }
 
 const ResponseDisplay: React.FC<ResponseDisplayProps> = ({
-  generatedResponse
+  generatedResponse,
+  onClearResponse
 }) => {
   const insertResponse = () => {
     if (!generatedResponse) return;
@@ -43,6 +45,12 @@ const ResponseDisplay: React.FC<ResponseDisplayProps> = ({
     }
   };
 
+  const clearResponse = () => {
+    if (onClearResponse) {
+      onClearResponse();
+    }
+  };
+
   if (!generatedResponse) {
     return null;
   }
@@ -66,24 +74,33 @@ const ResponseDisplay: React.FC<ResponseDisplayProps> = ({
           {generatedResponse}
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <button
             id="copy-button"
             onClick={copyResponse}
-            className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-medium text-sm transition-all duration-200 border border-gray-300 hover:border-gray-400"
+            className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-3 rounded-lg font-medium text-sm transition-all duration-200 border border-gray-300 hover:border-gray-400"
           >
-            <span className="flex items-center justify-center gap-2">
+            <span className="flex items-center justify-center gap-1">
               <span>📋</span>
               Copy
             </span>
           </button>
           <button
-            onClick={insertResponse}
-            className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white py-3 px-4 rounded-lg font-medium text-sm transition-all duration-200 shadow-lg hover:shadow-xl"
+            onClick={clearResponse}
+            className="bg-red-100 hover:bg-red-200 text-red-700 py-3 px-3 rounded-lg font-medium text-sm transition-all duration-200 border border-red-300 hover:border-red-400"
           >
-            <span className="flex items-center justify-center gap-2">
+            <span className="flex items-center justify-center gap-1">
+              <span>🗑️</span>
+              Clear
+            </span>
+          </button>
+          <button
+            onClick={insertResponse}
+            className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white py-3 px-3 rounded-lg font-medium text-sm transition-all duration-200 shadow-lg hover:shadow-xl"
+          >
+            <span className="flex items-center justify-center gap-1">
               <span>📨</span>
-              Insert to Gmail
+              Insert
             </span>
           </button>
         </div>
