@@ -349,7 +349,9 @@ if ((window as any).vaEmailHelperLoaded) {
       button.className = "va-helper-floating";
       button.type = "button";
       button.setAttribute("aria-label", "AI Assistant");
-      button.innerHTML = `🤖<span class="va-helper-tooltip">AI Assistant</span>`;
+      button.innerHTML = `<img src="${chrome.runtime.getURL(
+        "assets/ai-email-helper-logo.png"
+      )}" alt="AI Assistant" style="width: 16px; height: 16px;"><span class="va-helper-tooltip">AI Assistant</span>`;
 
       button.addEventListener("click", () => {
         chrome.runtime.sendMessage({ action: "openPopup" });

@@ -77,8 +77,13 @@ const Popup = () => {
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
         <div className="relative z-10">
           <div className="flex flex-col mb-2">
-            <h1 className="text-xl font-bold tracking-tight">
-              🤖 AI Email Helper
+            <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
+              <img
+                src="assets/ai-email-helper-logo.png"
+                alt="AI Email Helper"
+                className="w-6 h-6"
+              />
+              AI Email Helper
             </h1>
             <p className="text-blue-100 text-sm">AI-powered email responses</p>
           </div>
