@@ -11,7 +11,11 @@
     "dev:css": "npx tailwindcss -i ./src/styles/input.css -o ./src/styles/output.css --watch",
     "type-check": "tsc --noEmit",
     "type-check:watch": "tsc --noEmit --watch",
-    "dev:all": "concurrently \"npm run dev:css\" \"npm run dev:fast\""
+    "dev:all": "concurrently \"npm run dev:css\" \"npm run dev:fast\"",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage"
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -22,6 +26,9 @@
     "@babel/preset-env": "^7.22.0",
     "@babel/preset-react": "^7.22.0",
     "@babel/preset-typescript": "^7.27.1",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/chrome": "^0.1.4",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
@@ -31,11 +38,13 @@
     "copy-webpack-plugin": "^11.0.0",
     "css-loader": "^6.8.0",
     "html-webpack-plugin": "^5.5.0",
+    "jsdom": "^27.0.0",
     "postcss": "^8.5.6",
     "style-loader": "^3.3.0",
     "tailwindcss": "^3.3.0",
     "ts-loader": "^9.5.2",
     "typescript": "^5.9.2",
+    "vitest": "^3.2.4",
     "webpack": "^5.88.0",
     "webpack-cli": "^5.1.0"
   },
