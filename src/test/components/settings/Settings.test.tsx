@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import Settings from "../../../components/settings/Settings";
 import { InstructionsData } from "../../../components/instructions/Instructions";
@@ -281,7 +287,7 @@ describe("Settings", () => {
       expect(testButton).toBeDisabled();
     });
 
-    it("calls fetch with correct parameters", () => {
+    it("calls fetch with correct parameters", async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
         json: vi.fn().mockResolvedValue({})
@@ -291,7 +297,10 @@ describe("Settings", () => {
       render(<Settings {...defaultProps} />);
 
       const testButton = screen.getByTestId("test-connection-button");
-      fireEvent.click(testButton);
+
+      await act(async () => {
+        fireEvent.click(testButton);
+      });
 
       expect(mockFetch).toHaveBeenCalledWith(
         "https://api.openai.com/v1/models",
@@ -303,7 +312,7 @@ describe("Settings", () => {
       );
     });
 
-    it("uses updated API key for connection test", () => {
+    it("uses updated API key for connection test", async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
         json: vi.fn().mockResolvedValue({})
@@ -316,7 +325,10 @@ describe("Settings", () => {
       fireEvent.change(input, { target: { value: "sk-proj-newkey" } });
 
       const testButton = screen.getByTestId("test-connection-button");
-      fireEvent.click(testButton);
+
+      await act(async () => {
+        fireEvent.click(testButton);
+      });
 
       expect(mockFetch).toHaveBeenCalledWith(
         "https://api.openai.com/v1/models",
@@ -434,11 +446,20 @@ describe("Settings", () => {
       expect(mockOnSave).toHaveBeenCalledTimes(3);
     });
 
-    it("handles rapid connection test clicks", () => {
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: vi.fn().mockResolvedValue({})
-      });
+    it("handles rapid connection test clicks", async () => {
+      const mockFetch = vi.fn().mockImplementation(
+        () =>
+          new Promise((resolve) =>
+            setTimeout(
+              () =>
+                resolve({
+                  ok: true,
+                  json: vi.fn().mockResolvedValue({})
+                }),
+              50
+            )
+          )
+      );
       global.fetch = mockFetch;
 
       render(<Settings {...defaultProps} />);
@@ -446,7 +467,9 @@ describe("Settings", () => {
       const testButton = screen.getByTestId("test-connection-button");
 
       // First click should execute
-      fireEvent.click(testButton);
+      await act(async () => {
+        fireEvent.click(testButton);
+      });
       expect(mockFetch).toHaveBeenCalledTimes(1);
       expect(testButton).toBeDisabled();
 
@@ -457,7 +480,7 @@ describe("Settings", () => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
-    it("calls fetch when connection test is initiated", () => {
+    it("calls fetch when connection test is initiated", async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: false,
         json: vi.fn().mockResolvedValue({ error: { message: "API Error" } })
@@ -467,7 +490,10 @@ describe("Settings", () => {
       render(<Settings {...defaultProps} />);
 
       const testButton = screen.getByTestId("test-connection-button");
-      fireEvent.click(testButton);
+
+      await act(async () => {
+        fireEvent.click(testButton);
+      });
 
       expect(mockFetch).toHaveBeenCalledTimes(1);
       expect(mockFetch).toHaveBeenCalledWith(
@@ -528,7 +554,7 @@ describe("Settings", () => {
       expect(defaultProps.settings.openaiKey).toBe("sk-proj-test123");
     });
 
-    it("clears previous error when starting new test", () => {
+    it("clears previous error when starting new test", async () => {
       render(<Settings {...defaultProps} />);
 
       // First, create an error state
@@ -545,13 +571,24 @@ describe("Settings", () => {
       // Now add API key and test again
       fireEvent.change(input, { target: { value: "sk-proj-test" } });
 
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: vi.fn().mockResolvedValue({})
-      });
+      const mockFetch = vi.fn().mockImplementation(
+        () =>
+          new Promise((resolve) =>
+            setTimeout(
+              () =>
+                resolve({
+                  ok: true,
+                  json: vi.fn().mockResolvedValue({})
+                }),
+              50
+            )
+          )
+      );
       global.fetch = mockFetch;
 
-      fireEvent.click(testButton);
+      await act(async () => {
+        fireEvent.click(testButton);
+      });
 
       // During the test, previous error status should be cleared
       expect(
