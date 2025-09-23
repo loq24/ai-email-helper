@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import EmailAssistant from "../../../components/email-assistant/EmailAssistant";
 import { InstructionsData } from "../../../components/instructions/Instructions";
@@ -208,14 +214,17 @@ describe("EmailAssistant", () => {
       );
     });
 
-    it("calls chrome storage set when response is generated", () => {
+    it("calls chrome storage set when response is generated", async () => {
       const testResponse = "Generated response";
       mockGenerateResponse.mockResolvedValue(testResponse);
 
       render(<EmailAssistant {...defaultProps} />);
 
       const generateButton = screen.getByTestId("generate-button");
-      fireEvent.click(generateButton);
+
+      await act(async () => {
+        fireEvent.click(generateButton);
+      });
 
       // Verify the function was called - the actual storage behavior is tested in integration
       expect(mockGenerateResponse).toHaveBeenCalled();
@@ -234,11 +243,14 @@ describe("EmailAssistant", () => {
   });
 
   describe("generate response functionality", () => {
-    it("calls generateResponse with correct parameters when button is clicked", () => {
+    it("calls generateResponse with correct parameters when button is clicked", async () => {
       render(<EmailAssistant {...defaultProps} />);
 
       const generateButton = screen.getByTestId("generate-button");
-      fireEvent.click(generateButton);
+
+      await act(async () => {
+        fireEvent.click(generateButton);
+      });
 
       expect(mockGenerateResponse).toHaveBeenCalledWith(
         "Test email content",
@@ -373,7 +385,7 @@ describe("EmailAssistant", () => {
   });
 
   describe("settings integration", () => {
-    it("passes correct settings to generateResponse", () => {
+    it("passes correct settings to generateResponse", async () => {
       const customSettings = {
         openaiKey: "custom-key",
         instructions: {
@@ -385,7 +397,10 @@ describe("EmailAssistant", () => {
       render(<EmailAssistant {...defaultProps} settings={customSettings} />);
 
       const generateButton = screen.getByTestId("generate-button");
-      fireEvent.click(generateButton);
+
+      await act(async () => {
+        fireEvent.click(generateButton);
+      });
 
       expect(mockGenerateResponse).toHaveBeenCalledWith(
         "Test email content",
@@ -441,15 +456,17 @@ describe("EmailAssistant", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("handles multiple rapid generate clicks", () => {
+    it("handles multiple rapid generate clicks", async () => {
       render(<EmailAssistant {...defaultProps} />);
 
       const generateButton = screen.getByTestId("generate-button");
 
       // Multiple clicks should all call the handler since the mock doesn't simulate the async state change
-      fireEvent.click(generateButton);
-      fireEvent.click(generateButton);
-      fireEvent.click(generateButton);
+      await act(async () => {
+        fireEvent.click(generateButton);
+        fireEvent.click(generateButton);
+        fireEvent.click(generateButton);
+      });
 
       // In the real component, the button would be disabled after the first click
       // But in our mock, each click calls the handler
