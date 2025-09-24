@@ -2,6 +2,10 @@
 
 A Chrome extension that reads Gmail messages and generates AI-powered responses using OpenAI's Chat Completions API. Features intelligent email response generation and text correction with context menus and floating UI integration.
 
+## Demo
+
+🎥 **[Watch the Demo](https://www.loom.com/share/2e972b290a594b5284ebb2ecf23993e9)** - See the AI Email Helper in action!
+
 ## Features
 
 - 🤖 **AI-Powered Email Responses**: Generate professional email responses using OpenAI's GPT-4o-mini model
