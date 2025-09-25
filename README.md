@@ -6,6 +6,10 @@ A Chrome extension that reads Gmail messages and generates AI-powered responses 
 
 🎥 **[Watch the Demo](https://www.loom.com/share/2e972b290a594b5284ebb2ecf23993e9)** - See the AI Email Helper in action!
 
+## Installation from Chrome Web Store
+
+🚀 **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/ai-email-helper/abfaeiialkbpacecajjpgocheklgjekc)** - Get the extension directly from the official Chrome Web Store!
+
 ## Features
 
 - 🤖 **AI-Powered Email Responses**: Generate professional email responses using OpenAI's GPT-4o-mini model
